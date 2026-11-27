@@ -142,4 +142,3 @@ if (process.env.VERCEL !== '1') {
   process.on('SIGINT', handleShutdown);
 }
 
-export default app;
