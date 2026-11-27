@@ -1,0 +1,39 @@
+{
+  "name": "carbonquest-backend",
+  "version": "1.0.0",
+  "description": "CarbonQuest Environmental REST API & Database",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc && mkdir -p dist/blockchain && cp src/blockchain/CarbonQuestRegistry.json dist/blockchain/",
+    "start": "node dist/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:push": "prisma db push",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "verifier:create": "tsx prisma/create-verifier.ts",
+    "test": "tsx src/test/blockchain-integration.test.ts && tsx src/test/security-rbac.test.ts",
+    "test:security": "tsx src/test/security-rbac.test.ts",
+    "test:blockchain": "tsx src/test/blockchain-integration.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.17.0",
+    "express": "^4.21.1",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.9.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,256 @@
+// CarbonQuest Prisma Schema
+// Milestone 4: Backend & Database
+// Milestone 9: Blockchain Integration (Ethereum Sepolia)
+// Milestone 11: Multi-Verifier Majority Voting, Appeals, Audit Trail & Fraud Revocation
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ActivityStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VerificationDecision {
+  APPROVED
+  REJECTED
+}
+
+enum Role {
+  USER
+  VERIFIER
+  ADMIN
+}
+
+enum BlockchainStatus {
+  NOT_SUBMITTED
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum AppealStatus {
+  PENDING
+  UNDER_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?
+  role          Role           @default(USER)
+  walletAddress String?        @unique
+  createdAt     DateTime       @default(now())
+
+  // Relations
+  activities          Activity[]           @relation("UserActivities")
+  verifications       Verification[]       @relation("VerifierVerifications")
+  appeals             Appeal[]             @relation("UserAppeals")
+  reviewedAppeals     Appeal[]             @relation("ReviewedAppeals")
+  assignments         ActivityAssignment[] @relation("VerifierAssignments")
+  verifierRequests    VerifierRequest[]    @relation("UserVerifierRequests")
+  sentInvitations     VerifierInvitation[] @relation("AdminSentInvitations")
+  receivedInvitations VerifierInvitation[] @relation("UserReceivedInvitations")
+
+  @@index([email])
+  @@index([walletAddress])
+  @@index([role])
+  @@map("users")
+}
+
+model Activity {
+  id               String           @id @default(uuid())
+  userId           String
+  user             User             @relation("UserActivities", fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  description      String           @db.Text
+  category         String
+  location         String
+  activityDate     DateTime
+  evidenceImageUrl String?          @db.Text
+  status           ActivityStatus   @default(PENDING)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  // Blockchain Integration Fields (Milestone 9)
+  blockchainStatus       BlockchainStatus @default(NOT_SUBMITTED)
+  onChainActivityId      String?          @unique @db.VarChar(66) // bytes32 hex string (0x...)
+  evidenceHash           String?          @db.VarChar(66)          // keccak256 hash of raw file bytes
+  categoryHash           String?          @db.VarChar(66)          // keccak256 hash of category string
+  transactionHash        String?          @unique @db.VarChar(66) // Sepolia transaction hash (0x...)
+  contractAddress        String?          @db.VarChar(42)          // Deployed contract address
+  chainId                Int?                                      // Target chain ID (11155111 for Sepolia)
+  blockNumber            Int?                                      // Confirmed block number
+  blockchainSubmittedAt  DateTime?                                 // When broadcast to mempool
+  blockchainConfirmedAt  DateTime?                                 // When confirmed on-chain
+  blockchainError        String?          @db.Text                 // Error message if failed
+
+  // Fraud Investigation & Revocation Fields (Feature 6)
+  underInvestigation       Boolean          @default(false)
+  investigationReason      String?          @db.Text
+  investigationEvidenceUrl String?          @db.Text
+  investigationStartedAt   DateTime?
+  isRevoked                Boolean          @default(false)
+  revocationReason         String?          @db.Text
+  revokedAt                DateTime?
+  revokedByUserId          String?
+  revocationTxHash         String?          @db.VarChar(66)
+
+  // Relations
+  verifications    Verification[]
+  appeals          Appeal[]
+  assignments      ActivityAssignment[]
+
+  @@index([userId])
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+  @@index([blockchainStatus])
+  @@index([onChainActivityId])
+  @@index([transactionHash])
+  @@map("activities")
+}
+
+model Verification {
+  id         String               @id @default(uuid())
+  activityId String
+  activity   Activity             @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  verifierId String
+  verifier   User                 @relation("VerifierVerifications", fields: [verifierId], references: [id])
+  decision   VerificationDecision
+  remarks    String?              @db.Text
+  verifiedAt DateTime             @default(now())
+
+  @@unique([activityId, verifierId])
+  @@index([activityId])
+  @@index([verifierId])
+  @@map("verifications")
+}
+
+model Appeal {
+  id                    String       @id @default(uuid())
+  activityId            String
+  activity              Activity     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId                String
+  user                  User         @relation("UserAppeals", fields: [userId], references: [id], onDelete: Cascade)
+  reason                String       @db.Text
+  additionalEvidenceUrl String?      @db.Text
+  evidenceHash          String?      @db.VarChar(66)
+  status                AppealStatus @default(PENDING)
+  decisionNotes         String?      @db.Text
+  reviewedByUserId      String?
+  reviewedByUser        User?        @relation("ReviewedAppeals", fields: [reviewedByUserId], references: [id])
+  isRevocationAppeal    Boolean      @default(false)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  resolvedAt            DateTime?
+
+  @@index([activityId])
+  @@index([userId])
+  @@index([status])
+  @@map("appeals")
+}
+
+model ActivityAssignment {
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  verifierId String
+  verifier   User     @relation("VerifierAssignments", fields: [verifierId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([activityId, verifierId])
+  @@index([activityId])
+  @@index([verifierId])
+  @@map("activity_assignments")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model VerifierRequest {
+  id               String        @id @default(uuid())
+  userId           String
+  user             User          @relation("UserVerifierRequests", fields: [userId], references: [id], onDelete: Cascade)
+  reason           String        @db.Text
+  walletAddress    String?
+  status           RequestStatus @default(PENDING)
+  rejectionReason  String?       @db.Text
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("verifier_requests")
+}
+
+model VerifierInvitation {
+  id              String           @id @default(uuid())
+  token           String           @unique
+  invitedUserId   String
+  invitedUser     User             @relation("UserReceivedInvitations", fields: [invitedUserId], references: [id], onDelete: Cascade)
+  invitedByUserId String
+  invitedByUser   User             @relation("AdminSentInvitations", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+  status          InvitationStatus @default(PENDING)
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime         @default(now())
+
+  @@index([token])
+  @@index([invitedUserId])
+  @@index([status])
+  @@map("verifier_invitations")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  actorId       String?
+  actorEmail    String?
+  actorRole     Role?
+  action        String   // "USER_REGISTER", "ROLE_UPDATED", "VERIFIER_INVITATION_CREATED", "VERIFIER_INVITATION_ACCEPTED", "VERIFIER_REQUEST_CREATED", "VERIFIER_REQUEST_APPROVED", "VERIFIER_REQUEST_REJECTED", "VERIFIER_REMOVED", "ACTIVITY_VERIFIED", "APPROVAL_REVOKED"
+  targetId      String?
+  targetType    String?  // "USER", "VERIFIER_REQUEST", "INVITATION", "ACTIVITY"
+  previousState String?  @db.Text
+  newState      String?  @db.Text
+  reason        String?  @db.Text
+  txHash        String?  @db.VarChar(66)
+  ipAddress     String?
+  timestamp     DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetId])
+  @@index([action])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
