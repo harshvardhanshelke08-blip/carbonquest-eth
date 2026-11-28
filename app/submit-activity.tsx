@@ -123,12 +123,14 @@ export default function SubmitActivityScreen() {
       if (photoUri) {
         try {
           setIsUploadingImage(true);
-          cloudinaryUrl = await uploadEvidenceImageApi(photoUri, token!);
-        } catch (uploadErr) {
+          const activeToken = token || '';
+          cloudinaryUrl = await uploadEvidenceImageApi(photoUri, activeToken);
+        } catch (uploadErr: any) {
           setIsUploadingImage(false);
+          console.error('[SubmitActivity] Image upload error:', uploadErr);
           Alert.alert(
-            'Image Upload Failed',
-            'Could not upload your evidence photo. Please check your connection and try again.'
+            'Image Upload Notice',
+            uploadErr?.message || 'Could not upload your evidence photo. Please try again.'
           );
           setIsSubmitting(false);
           return;

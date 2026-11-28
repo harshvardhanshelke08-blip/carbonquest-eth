@@ -5,6 +5,7 @@
 
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DashboardActivity, ActivityCategory } from '@/types/dashboard';
 import { getCategoryDefinition } from '@/constants/categories';
 import {
@@ -227,15 +228,31 @@ export async function uploadEvidenceImageApi(
   // Build FormData with the image file
   const formData = new FormData();
 
-  // React Native FormData accepts this object shape for file uploads
+  // React Native FormData vs Web browser FormData
   const filename = photoUri.split('/').pop() || 'evidence.jpg';
   const mimeType = filename.endsWith('.png') ? 'image/png' : 'image/jpeg';
 
-  formData.append('evidence', {
-    uri: photoUri,
-    name: filename,
-    type: mimeType,
-  } as any);
+  if (Platform.OS === 'web') {
+    // In web browsers, convert blob/data URI into a true Blob before appending
+    try {
+      const res = await fetch(photoUri);
+      const blob = await res.blob();
+      formData.append('evidence', blob, filename);
+    } catch (blobErr) {
+      console.warn('[uploadEvidenceImageApi] Fallback for web blob creation:', blobErr);
+      formData.append('evidence', {
+        uri: photoUri,
+        name: filename,
+        type: mimeType,
+      } as any);
+    }
+  } else {
+    formData.append('evidence', {
+      uri: photoUri,
+      name: filename,
+      type: mimeType,
+    } as any);
+  }
 
   const response = await fetch(url, {
     method: 'POST',
@@ -352,7 +369,7 @@ export const mapBackendActivityToDashboard = (
 async function apiFetch<T>(
   endpoint: string,
   options: RequestInit = {},
-  timeoutMs = 2500
+  timeoutMs = 8000
 ): Promise<T> {
   const baseUrl = getApiBaseUrl();
   const url = `${baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
@@ -360,15 +377,29 @@ async function apiFetch<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+  // Build headers and automatically inject saved auth token if available
+  const headersObj: Record<string, string> = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string>),
+  };
+
+  if (!headersObj['Authorization']) {
+    try {
+      const storedToken = await AsyncStorage.getItem('@carbonquest_auth_token_v1');
+      if (storedToken) {
+        headersObj['Authorization'] = `Bearer ${storedToken}`;
+      }
+    } catch {
+      // Ignore async storage error
+    }
+  }
+
   try {
     const response = await fetch(url, {
       ...options,
       signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
+      headers: headersObj,
     });
 
     clearTimeout(timer);
