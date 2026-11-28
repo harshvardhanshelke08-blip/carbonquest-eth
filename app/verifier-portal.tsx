@@ -51,7 +51,7 @@ export default function VerifierPortalScreen() {
   const { theme } = useTheme();
   const { moderateScale } = useResponsive();
   const router = useRouter();
-  const { user, token, isVerifier, loginAsVerifier } = useAuth();
+  const { user, token, isVerifier } = useAuth();
   const { refreshActivities } = useActivities();
 
   const [activeTab, setActiveTab] = useState<'PENDING' | 'APPEALS'>('PENDING');
@@ -286,65 +286,6 @@ export default function VerifierPortalScreen() {
         </Pressable>
       </View>
 
-      {/* Quick Verifier Account Switcher for Multi-Auditor Verification */}
-      <Card style={[styles.verifierSwitcherCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
-        <View style={styles.verifierSwitcherHeader}>
-          <Ionicons name="people-outline" size={moderateScale(16)} color={theme.primary} />
-          <Text bold style={{ marginLeft: 6, fontSize: 13, color: theme.textPrimary }}>
-            Active Auditor: {user?.name}
-          </Text>
-        </View>
-        <Caption style={{ marginBottom: spacing.xs }}>
-          Switch between independent authorized auditors to cast quorum votes (2-of-3 required):
-        </Caption>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.verifierButtonRow}>
-          {[
-            { num: 1, label: 'Auditor 1: Elena (Lead)', email: 'verifier1@carbonquest.eco' },
-            { num: 2, label: 'Auditor 2: Marcus (GIS)', email: 'verifier2@carbonquest.eco' },
-            { num: 3, label: 'Auditor 3: Dr. Priya (Biomass)', email: 'verifier3@carbonquest.eco' },
-          ].map((v) => {
-            const isActive = user?.email?.toLowerCase() === v.email.toLowerCase();
-            return (
-              <Pressable
-                key={v.num}
-                onPress={async () => {
-                  if (isActive) return;
-                  try {
-                    setIsLoading(true);
-                    await loginAsVerifier(v.num as 1 | 2 | 3);
-                  } catch (e: any) {
-                    Alert.alert('Switch Verifier Error', e.message);
-                  }
-                }}
-                style={[
-                  styles.verifierChip,
-                  {
-                    backgroundColor: isActive ? theme.primary : theme.surface,
-                    borderColor: isActive ? theme.primary : theme.border,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={isActive ? 'shield-checkmark' : 'shield-outline'}
-                  size={14}
-                  color={isActive ? theme.textInverse : theme.textPrimary}
-                  style={{ marginRight: 5 }}
-                />
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: isActive ? '700' : '500',
-                    color: isActive ? theme.textInverse : theme.textPrimary,
-                  }}
-                >
-                  {v.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </Card>
-
       {/* Metrics Row */}
       {stats && (
         <View style={styles.statsRow}>
@@ -530,21 +471,46 @@ export default function VerifierPortalScreen() {
                         Your vote ({myVote?.decision}) is recorded. Awaiting remaining verifier decisions.
                       </Caption>
                     ) : (
-                      <>
+                      <View style={{ gap: spacing.sm }}>
+                        {/* Quick action buttons — directly on the card */}
+                        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+                          <Button
+                            label="Reject"
+                            variant="outline"
+                            size="sm"
+                            style={{ flex: 1, borderColor: theme.status.error }}
+                            textStyle={{ color: theme.status.error }}
+                            icon={<Ionicons name="close-circle-outline" size={14} color={theme.status.error} />}
+                            onPress={() => {
+                              setSelectedActivity(item);
+                              setRejectReason('');
+                              setRejectError('');
+                              setRejectModalVisible(true);
+                            }}
+                          />
+                          <Button
+                            label="Approve"
+                            variant="primary"
+                            size="sm"
+                            style={{ flex: 1 }}
+                            icon={<Ionicons name="checkmark-circle-outline" size={14} color={theme.textInverse} />}
+                            onPress={() => {
+                              setSelectedActivity(item);
+                              setApproveRemarks('');
+                              setApproveModalVisible(true);
+                            }}
+                          />
+                        </View>
+                        {/* Keep the full detail view button */}
                         <Button
-                          label="Inspect & Decide"
-                          variant="primary"
+                          label="View Details"
+                          variant="outline"
                           size="sm"
-                          icon={
-                            <Ionicons
-                              name="checkmark-circle-outline"
-                              size={moderateScale(16)}
-                              color={theme.textInverse}
-                            />
-                          }
+                          fullWidth
+                          icon={<Ionicons name="eye-outline" size={14} color={theme.textPrimary} />}
                           onPress={() => setSelectedActivity(item)}
                         />
-                      </>
+                      </View>
                     )}
                   </View>
                 </Card>
@@ -635,16 +601,25 @@ export default function VerifierPortalScreen() {
           iconName="shield-checkmark"
         >
           <View style={styles.modalContent}>
-            {selectedActivity.evidenceImageUrl &&
-            !selectedActivity.evidenceImageUrl.startsWith('file:') ? (
-              <View style={styles.modalImageBox}>
-                <Image
-                  source={{ uri: selectedActivity.evidenceImageUrl }}
-                  style={styles.modalPhoto}
-                  resizeMode="cover"
-                />
+            {selectedActivity.evidenceImageUrl && selectedActivity.evidenceImageUrl.startsWith('https://') ? (
+              <Pressable onPress={() => Linking.openURL(selectedActivity.evidenceImageUrl!)}>
+                <View style={styles.modalImageBox}>
+                  <Image
+                    source={{ uri: selectedActivity.evidenceImageUrl }}
+                    style={styles.modalPhoto}
+                    resizeMode="cover"
+                  />
+                  <Caption style={{ textAlign: 'center', marginTop: 4, color: theme.primary }}>
+                    Tap to view full size
+                  </Caption>
+                </View>
+              </Pressable>
+            ) : (
+              <View style={[styles.modalImageBox, { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surfaceElevated, borderRadius: 8 }]}>
+                <Ionicons name="image-outline" size={40} color={theme.textMuted} />
+                <Caption style={{ marginTop: 8, color: theme.textMuted }}>No evidence image</Caption>
               </View>
-            ) : null}
+            )}
 
             <View style={styles.detailRow}>
               <Caption>Submitter Identity</Caption>
@@ -1075,29 +1050,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     fontSize: 14,
     textAlignVertical: 'top',
-  },
-  verifierSwitcherCard: {
-    marginBottom: spacing.md,
-    padding: spacing.sm,
-    borderWidth: 1,
-  },
-  verifierSwitcherHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  verifierButtonRow: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    paddingVertical: 4,
-  },
-  verifierChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    marginRight: 6,
   },
 });

@@ -334,6 +334,15 @@ export default function ProfileScreen() {
               icon={<Ionicons name="document-text-outline" size={14} color={theme.primary} />}
             />
 
+            <Button
+              label="Request Verifier Access"
+              variant="primary"
+              size="sm"
+              fullWidth
+              onPress={() => router.push('/request-verifier')}
+              icon={<Ionicons name="shield-outline" size={moderateScale(14)} color={theme.textInverse} />}
+            />
+
             <View style={[styles.divider, { backgroundColor: theme.borderLight, marginVertical: spacing.sm }]} />
 
             {/* Accept Invitation Section */}

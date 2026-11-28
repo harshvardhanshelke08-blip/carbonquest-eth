@@ -1,0 +1,12 @@
+{
+  "extends": "../backend/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../.vercel/output",
+    "noEmit": false
+  },
+  "include": [
+    "./**/*.ts",
+    "../backend/src/**/*.ts"
+  ]
+}

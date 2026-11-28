@@ -44,7 +44,7 @@ const UpdateActivitySchema = z.object({
 export async function createActivity(req: Request, res: Response, next: NextFunction) {
   try {
     const validatedData = CreateActivitySchema.parse(req.body);
-    const targetUserId = req.user?.id || validatedData.userId;
+    const targetUserId = req.user!.id;
 
     // Ensure the user exists (or create default demo user if needed)
     let user = await prisma.user.findUnique({
@@ -52,11 +52,11 @@ export async function createActivity(req: Request, res: Response, next: NextFunc
     });
 
     if (!user) {
-      user = await prisma.user.create({
-        data: {
-          id: targetUserId,
-          name: req.user?.name || 'Alex Rivers',
-          email: req.user?.email || `${targetUserId}@carbonquest.eco`,
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'USER_NOT_FOUND',
+          message: 'User account not found.',
         },
       });
     }
@@ -220,6 +220,17 @@ export async function getActivityById(req: Request, res: Response, next: NextFun
 export async function getActivitiesByUser(req: Request, res: Response, next: NextFunction) {
   try {
     const { userId } = req.params;
+
+    // Authorization: users may only view their own activity history
+    if (req.user && req.user.id !== userId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'You are not authorized to view this user\'s activities.',
+        },
+      });
+    }
 
     const activities = await prisma.activity.findMany({
       where: { userId },

@@ -16,12 +16,12 @@ import {
   submitActivityAppeal,
   getActivityAppeals,
 } from '../controllers/verification.controller';
-import { authenticateToken, optionalAuthenticateToken } from '../middleware/auth';
+import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
 
 // Activity CRUD Endpoints
-router.post('/', optionalAuthenticateToken, createActivity);
+router.post('/', authenticateToken, createActivity);
 router.get('/', getActivities);
 router.get('/:id', getActivityById);
 router.get('/user/:userId', getActivitiesByUser);

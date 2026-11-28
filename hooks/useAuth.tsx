@@ -29,13 +29,7 @@ export interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AuthUserDto | null>({
-    id: 'user-demo-1',
-    name: 'Alex Rivers',
-    email: 'alex.rivers@carbonquest.eco',
-    role: 'USER',
-    walletAddress: '0x71C5698b259E1882d921B7208E776F6b37775949',
-  });
+  const [user, setUser] = useState<AuthUserDto | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
 
@@ -52,20 +46,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const parsedUser = JSON.parse(savedUserRaw);
           setToken(savedToken);
           setUser(parsedUser);
-        } else {
-          // Initialize active session with default demo user
-          try {
-            const loginRes = await loginApi('alex.rivers@carbonquest.eco', 'user123');
-            setToken(loginRes.token);
-            setUser(loginRes.user);
-            await Promise.all([
-              AsyncStorage.setItem(AUTH_TOKEN_KEY, loginRes.token),
-              AsyncStorage.setItem(AUTH_USER_KEY, JSON.stringify(loginRes.user)),
-            ]);
-          } catch (autoLoginErr) {
-            console.warn('[AuthProvider] Failed to auto-login demo user on startup:', autoLoginErr);
-          }
         }
+        // No else branch — leave user as null if no session exists
       } catch (err) {
         console.warn('[AuthProvider] Failed to load auth session:', err);
       } finally {

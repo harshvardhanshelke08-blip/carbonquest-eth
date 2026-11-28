@@ -197,8 +197,8 @@ export const ActivitiesProvider: React.FC<{ children: ReactNode }> = ({ children
       category: input.category,
       location: input.location.trim(),
       activityDate: new Date(input.date).toISOString(),
-      evidenceImageUrl: input.photoUri, // Sanitized in createActivityOnApi
-      evidenceBase64: input.evidenceBase64 || null,
+      evidenceImageUrl: input.photoUri && input.photoUri.startsWith('https://') ? input.photoUri : null,
+      evidenceBase64: null,
     };
 
     // 1. Submit directly to PostgreSQL backend REST API

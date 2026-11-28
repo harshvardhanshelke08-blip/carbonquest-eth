@@ -555,22 +555,28 @@ export default function HomeDashboardScreen() {
         >
           <View style={styles.activityDetailContainer}>
             {/* If photo evidence is attached, show preview */}
-            {selectedActivity.photoUri ? (
-              <View style={styles.photoEvidenceBox}>
-                <Image
-                  source={{ uri: selectedActivity.photoUri }}
-                  style={styles.detailPhoto}
-                  resizeMode="cover"
-                />
-                <View style={styles.photoBadgeRow}>
-                  {selectedActivity.evidenceType === 'local_device' ? (
-                    <Badge label="Device Evidence (Stored Locally)" variant="neutral" />
-                  ) : (
+            {selectedActivity.photoUri && selectedActivity.photoUri.startsWith('https://') ? (
+              <Pressable onPress={() => Linking.openURL(selectedActivity.photoUri!)}>
+                <View style={styles.photoEvidenceBox}>
+                  <Image
+                    source={{ uri: selectedActivity.photoUri }}
+                    style={styles.detailPhoto}
+                    resizeMode="cover"
+                  />
+                  <View style={styles.photoBadgeRow}>
                     <Badge label="Photo Evidence Attached" variant="success" />
-                  )}
+                  </View>
+                  <Caption style={{ textAlign: 'center', marginTop: 4, color: theme.primary }}>
+                    Tap to view full size
+                  </Caption>
                 </View>
+              </Pressable>
+            ) : (
+              <View style={[styles.photoEvidenceBox, { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surfaceElevated }]}>
+                <Ionicons name="image-outline" size={40} color={theme.textMuted} />
+                <Caption style={{ marginTop: 8, color: theme.textMuted }}>No evidence image</Caption>
               </View>
-            ) : null}
+            )}
 
             {/* FRAUD INVESTIGATION ALERT BANNER (Feature 6) */}
             {selectedActivity.underInvestigation && (

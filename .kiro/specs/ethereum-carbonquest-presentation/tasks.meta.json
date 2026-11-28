@@ -1,0 +1,209 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add Cloudinary image upload endpoint to backend": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774862636
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774871482
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774973068
+      }
+    ],
+    "2. Fix image upload in the frontend submit-activity screen": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774862770
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774979418
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775395852
+      }
+    ],
+    "3. Fix image display in activity detail views": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774862884
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775400372
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775888144
+      }
+    ],
+    "4. Restore Approve and Reject buttons in the verifier portal": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774862969
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775403397
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775887895
+      }
+    ],
+    "5. Remove public demo verifier account switcher from verifier portal": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863081
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774982398
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775396485
+      }
+    ],
+    "6. Fix authentication startup — stop auto-logging in as demo user": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863162
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774982801
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775396890
+      }
+    ],
+    "7. Add verifier request screen for authenticated users": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863245
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775403704
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775888348
+      }
+    ],
+    "8. Secure role enforcement — verify backend APIs are properly protected": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863350
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774983169
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775397334
+      }
+    ],
+    "9. Database backup and demo data cleanup script": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863423
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775895162
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795776014104
+      }
+    ],
+    "10. Add Cloudinary env vars to backend .env and update .gitignore": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863500
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774871677
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774973402
+      }
+    ],
+    "11. Deployment preparation and GitHub readiness": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863608
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795775895332
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795776014300
+      }
+    ],
+    "12. Final verification and delivery report": [
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795774863683
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795776018093
+      },
+      {
+        "executionId": "cb459887-cc86-448b-841b-13ef410279c8",
+        "chatSessionId": "sess_3f3675e5-950f-489b-babf-291a3f009aa1",
+        "timestamp": 1795776072087
+      }
+    ]
+  }
+}

@@ -23,6 +23,11 @@ export const config = {
   contractAddress: (process.env.CARBONQUEST_CONTRACT_ADDRESS || '0xA7Aea333BE136163871DD2c98a0fA15e767Eea18').trim(),
   signerPrivateKey: process.env.BLOCKCHAIN_SIGNER_PRIVATE_KEY?.trim() || '',
   expectedChainId: 11155111, // Ethereum Sepolia
+
+  // Cloudinary Image Storage
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
 };
 
 export default config;

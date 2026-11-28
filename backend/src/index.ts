@@ -14,6 +14,7 @@ import authRouter from './routes/auth.routes';
 import verificationRouter from './routes/verification.routes';
 import adminRouter from './routes/admin.routes';
 import verifierRequestRouter from './routes/verifier-request.routes';
+import uploadRouter from './routes/upload.routes';
 import { errorHandler } from './middleware/errorHandler';
 import prisma from './db/prisma';
 
@@ -67,6 +68,7 @@ app.get('/api', (_req: Request, res: Response) => {
         retryBlockchain: 'POST /api/verification/activities/:id/retry-blockchain [VERIFIER]',
         blockchainStatus: 'GET /api/verification/blockchain/status [VERIFIER]',
       },
+      uploadEvidence: 'POST /api/upload/evidence [AUTH]',
     },
   });
 });
@@ -78,6 +80,7 @@ app.use('/api/activities', activityRouter);
 app.use('/api/verification', verificationRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', verifierRequestRouter);
+app.use('/api/upload', uploadRouter);
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req: Request, res: Response) => {

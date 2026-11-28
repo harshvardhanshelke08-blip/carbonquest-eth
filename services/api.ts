@@ -196,17 +196,68 @@ export interface CreateActivityPayload {
  * Sanitizes evidence image URI before sending to the backend:
  * - If it's a local device file URI (file://, content://, ph://), returns null
  *   so local device paths are never passed off as public web URLs.
- * - If it's a valid remote URL (http://, https://), preserves it.
+ * - Cloudinary URLs and other HTTPS URLs are safe to send to the backend.
  */
 export const sanitizeEvidenceForBackend = (uri?: string | null): string | null => {
   if (!uri) return null;
   const trimmed = uri.trim();
-  if (trimmed.startsWith('file://') || trimmed.startsWith('content://') || trimmed.startsWith('ph://')) {
-    // Local device evidence — do not treat local path as public URL
+  // Strip local device URIs — these are not accessible by the backend server
+  if (
+    trimmed.startsWith('file://') ||
+    trimmed.startsWith('content://') ||
+    trimmed.startsWith('ph://')
+  ) {
     return null;
   }
+  // Cloudinary URLs and other HTTPS URLs are safe to send to the backend
   return trimmed;
 };
+
+/**
+ * Uploads a photo evidence file to the backend Cloudinary upload endpoint.
+ * Returns the persistent Cloudinary HTTPS URL for the image.
+ */
+export async function uploadEvidenceImageApi(
+  photoUri: string,
+  token: string
+): Promise<string> {
+  const baseUrl = getApiBaseUrl();
+  const url = `${baseUrl}/upload/evidence`;
+
+  // Build FormData with the image file
+  const formData = new FormData();
+
+  // React Native FormData accepts this object shape for file uploads
+  const filename = photoUri.split('/').pop() || 'evidence.jpg';
+  const mimeType = filename.endsWith('.png') ? 'image/png' : 'image/jpeg';
+
+  formData.append('evidence', {
+    uri: photoUri,
+    name: filename,
+    type: mimeType,
+  } as any);
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      // Do NOT set Content-Type manually — fetch sets it automatically for FormData
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Image upload failed: ${errorText}`);
+  }
+
+  const json = await response.json();
+  if (!json.success || !json.url) {
+    throw new Error('Image upload returned invalid response');
+  }
+
+  return json.url as string;
+}
 
 /**
  * Transforms a backend PostgreSQL Activity record into a frontend DashboardActivity
@@ -1308,4 +1359,37 @@ export async function fetchAdminAuditLogsApi(
     }
   );
   return { logs: res.logs || [], total: res.total || 0 };
+}
+
+/**
+ * POST /api/verifier-requests
+ * Submits a new verifier access request (USER only)
+ */
+export async function createVerifierRequestApi(
+  payload: { reason: string; walletAddress?: string | null },
+  token: string
+): Promise<VerifierRequestDto> {
+  const res = await apiFetch<{ success: boolean; data: VerifierRequestDto }>('/verifier-requests', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  }, 8000);
+  return res.data;
+}
+
+/**
+ * GET /api/verifier-requests/my
+ * Gets the current user's most recent verifier request
+ */
+export async function fetchMyVerifierRequestApi(token: string): Promise<VerifierRequestDto | null> {
+  try {
+    const res = await apiFetch<{ success: boolean; data: VerifierRequestDto[] }>('/verifier-requests/my', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    }, 5000);
+    const list = res.data || [];
+    return list.length > 0 ? list[0] : null;
+  } catch {
+    return null;
+  }
 }

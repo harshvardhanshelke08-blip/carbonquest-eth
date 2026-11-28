@@ -190,25 +190,28 @@ export default function ImpactScreen() {
         >
           <View style={styles.modalContent}>
             {/* Photo Evidence Preview */}
-            {selectedActivity.photoUri ? (
-              <View style={styles.photoContainer}>
-                <Image
-                  source={{ uri: selectedActivity.photoUri }}
-                  style={styles.modalPhoto}
-                  resizeMode="cover"
-                />
-                <View style={styles.photoBadgeRow}>
-                  <Badge
-                    label={
-                      selectedActivity.evidenceType === 'local_device'
-                        ? 'Device Photo Evidence'
-                        : 'Cloud Photo Evidence'
-                    }
-                    variant="neutral"
+            {selectedActivity.photoUri && selectedActivity.photoUri.startsWith('https://') ? (
+              <Pressable onPress={() => Linking.openURL(selectedActivity.photoUri!)}>
+                <View style={styles.photoContainer}>
+                  <Image
+                    source={{ uri: selectedActivity.photoUri }}
+                    style={styles.modalPhoto}
+                    resizeMode="cover"
                   />
+                  <View style={styles.photoBadgeRow}>
+                    <Badge label="Cloud Photo Evidence" variant="neutral" />
+                  </View>
+                  <Caption style={{ textAlign: 'center', marginTop: 4, color: theme.primary }}>
+                    Tap to view full size
+                  </Caption>
                 </View>
+              </Pressable>
+            ) : (
+              <View style={[styles.photoContainer, { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surfaceElevated }]}>
+                <Ionicons name="image-outline" size={40} color={theme.textMuted} />
+                <Caption style={{ marginTop: 8, color: theme.textMuted }}>No evidence image</Caption>
               </View>
-            ) : null}
+            )}
 
             {/* Field Rows */}
             <View style={styles.modalFieldRow}>

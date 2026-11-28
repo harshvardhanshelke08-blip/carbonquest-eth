@@ -28,13 +28,15 @@ import { CategoryPicker } from '@/components/activity/CategoryPicker';
 import { PhotoPicker } from '@/components/activity/PhotoPicker';
 import { spacing, radius, iconSizes } from '@/constants/spacing';
 import { ActivityCategory } from '@/types/dashboard';
-import { getApiBaseUrl } from '@/services/api';
+import { getApiBaseUrl, uploadEvidenceImageApi } from '@/services/api';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function SubmitActivityScreen() {
   const { theme } = useTheme();
   const { moderateScale, isTablet, contentMaxWidth } = useResponsive();
   const router = useRouter();
   const { addActivity } = useActivities();
+  const { token } = useAuth();
 
   // Form State
   const [category, setCategory] = useState<ActivityCategory | ''>('');
@@ -52,6 +54,7 @@ export default function SubmitActivityScreen() {
   // Validation & Submission State
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
   // Quick date helper
@@ -115,6 +118,25 @@ export default function SubmitActivityScreen() {
     try {
       setIsSubmitting(true);
 
+      // Upload image to Cloudinary via backend upload endpoint first
+      let cloudinaryUrl: string | null = null;
+      if (photoUri) {
+        try {
+          setIsUploadingImage(true);
+          cloudinaryUrl = await uploadEvidenceImageApi(photoUri, token!);
+        } catch (uploadErr) {
+          setIsUploadingImage(false);
+          Alert.alert(
+            'Image Upload Failed',
+            'Could not upload your evidence photo. Please check your connection and try again.'
+          );
+          setIsSubmitting(false);
+          return;
+        } finally {
+          setIsUploadingImage(false);
+        }
+      }
+
       // Save locally via context and AsyncStorage
       await addActivity({
         category: category as ActivityCategory,
@@ -122,8 +144,8 @@ export default function SubmitActivityScreen() {
         description,
         date,
         location,
-        photoUri: photoUri!,
-        evidenceBase64: photoBase64,
+        photoUri: cloudinaryUrl || photoUri!,
+        evidenceBase64: null, // Never send base64 to backend
       });
 
       setIsSuccess(true);
@@ -422,7 +444,13 @@ export default function SubmitActivityScreen() {
 
           {/* Submit Button */}
           <Button
-            label={isSubmitting ? 'Submitting to Database...' : 'Submit Activity for Verification'}
+            label={
+              isUploadingImage
+                ? 'Uploading image...'
+                : isSubmitting && !isUploadingImage
+                ? 'Saving activity...'
+                : 'Submit Activity for Verification'
+            }
             variant="primary"
             size="lg"
             fullWidth
