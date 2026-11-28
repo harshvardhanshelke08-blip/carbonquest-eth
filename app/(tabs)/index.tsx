@@ -320,7 +320,124 @@ export default function HomeDashboardScreen() {
         }}
       />
 
-      {/* 4. QUICK ACTIONS */}
+      {/* 4. PLATFORM NAVIGATION TILES */}
+      <View style={styles.sectionHeaderRow}>
+        <Heading level={3} style={styles.sectionTitle}>
+          Platform Navigation
+        </Heading>
+        <Caption>Core Systems & Consoles</Caption>
+      </View>
+      <View style={styles.navGrid}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/submit-activity')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
+            <Ionicons name="leaf" size={moderateScale(20)} color="#10B981" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Log Activity</Text>
+          <Caption style={styles.navTileSubtitle}>Photo Evidence</Caption>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/impact')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(56, 189, 248, 0.15)' }]}>
+            <Ionicons name="analytics" size={moderateScale(20)} color="#38BDF8" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Impact & Audit</Text>
+          <Caption style={styles.navTileSubtitle}>History & Filters</Caption>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/verifier-portal')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(139, 92, 246, 0.15)' }]}>
+            <Ionicons name="shield-checkmark" size={moderateScale(20)} color="#8B5CF6" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Verifier Portal</Text>
+          <Caption style={styles.navTileSubtitle}>Review Submissions</Caption>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/admin-portal')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(234, 179, 8, 0.15)' }]}>
+            <Ionicons name="key" size={moderateScale(20)} color="#EAB308" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Admin Console</Text>
+          <Caption style={styles.navTileSubtitle}>Users & Consensus</Caption>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/wallet')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(236, 72, 153, 0.15)' }]}>
+            <Ionicons name="wallet" size={moderateScale(20)} color="#EC4899" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Web3 Wallet</Text>
+          <Caption style={styles.navTileSubtitle}>MetaMask & Sepolia</Caption>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.navTile,
+            {
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          onPress={() => router.push('/profile')}
+        >
+          <View style={[styles.navTileIcon, { backgroundColor: 'rgba(100, 116, 139, 0.15)' }]}>
+            <Ionicons name="person-circle" size={moderateScale(20)} color="#94A3B8" />
+          </View>
+          <Text bold style={styles.navTileTitle}>Roles & Profile</Text>
+          <Caption style={styles.navTileSubtitle}>Account Switcher</Caption>
+        </Pressable>
+      </View>
+
+      {/* 5. QUICK ACTIONS */}
       <View style={styles.sectionHeaderRow}>
         <Heading level={3} style={styles.sectionTitle}>
           Quick Actions
@@ -1142,5 +1259,38 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1,
     fontSize: 13,
+  },
+  navGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  navTile: {
+    width: '30%',
+    minWidth: 100,
+    flexGrow: 1,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navTileIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  navTileTitle: {
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  navTileSubtitle: {
+    fontSize: 10,
+    textAlign: 'center',
+    opacity: 0.7,
   },
 });
