@@ -13,8 +13,8 @@
     "backend:build": "npm --prefix backend run build",
     "contracts:compile": "npm --prefix contracts run compile",
     "contracts:test": "npm --prefix contracts test",
-    "build": "npx expo export --platform web",
-    "vercel-build": "npx expo export --platform web"
+    "build": "npm --prefix backend install --production=false && npm --prefix backend run prisma:generate && npx expo export --platform web",
+    "vercel-build": "npm --prefix backend install --production=false && npm --prefix backend run prisma:generate && npx expo export --platform web"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
