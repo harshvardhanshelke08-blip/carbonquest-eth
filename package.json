@@ -41,7 +41,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vercel": "^68.0.0"
   },
   "private": true
 }
